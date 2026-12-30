@@ -1,0 +1,47 @@
+apply plugin: 'com.android.application'
+
+def ks = new Properties()
+def ksf = file("/home/memphis/.android/rommat-tv-keystore.properties")
+if (ksf.exists()) {
+    ksf.withInputStream { ks.load(it) }
+}
+
+android {
+    namespace 'com.rommat.medusaos'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.rommat.medusaos"
+        minSdk 24
+        targetSdk 34
+        versionCode 9
+        versionName "1.8.0"
+    }
+
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks.getProperty("storeFile"))
+                storePassword ks.getProperty("storePassword")
+                keyAlias ks.getProperty("keyAlias")
+                keyPassword ks.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig false
+    }
+}
