@@ -38,6 +38,7 @@ public class AppCardView extends LinearLayout {
     private LinearGradient fillIdle, fillSel, rimIdle, sheenShader;
     private final ImageView icon;
     private final TextView label;
+    private final TextView sub;
     private final float density;
     private float sheenPos = 2f; // >1 = fuori, a riposo
     private ValueAnimator sheenAnim;
@@ -63,6 +64,13 @@ public class AppCardView extends LinearLayout {
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         addView(icon, new LayoutParams(iconPx, iconPx));
 
+        LinearLayout col = new LinearLayout(c);
+        col.setOrientation(VERTICAL);
+        col.setGravity(Gravity.CENTER_VERTICAL);
+        LayoutParams clp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
+        clp.leftMargin = dp(12);
+        addView(col, clp);
+
         label = new TextView(c);
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.END);
@@ -71,18 +79,28 @@ public class AppCardView extends LinearLayout {
         label.setTextColor(0xFFC9BFAE);
         label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         label.setShadowLayer(dp(3), 0, dp(1), 0xAA000000);
-        LayoutParams lp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
-        lp.leftMargin = dp(12);
-        addView(label, lp);
+        col.addView(label, new LayoutParams(-1, -2));
+
+        sub = new TextView(c);
+        sub.setSingleLine(true);
+        sub.setEllipsize(TextUtils.TruncateAt.END);
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        sub.setLetterSpacing(0.14f);
+        sub.setTextColor(0xFF9C9284);
+        sub.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        LayoutParams slp = new LayoutParams(-1, -2);
+        slp.topMargin = dp(1);
+        col.addView(sub, slp);
     }
 
     private int dp(float v) {
         return Math.round(v * density);
     }
 
-    public void setApp(String name, Drawable d) {
+    public void setApp(String name, String category, Drawable d) {
         icon.setImageDrawable(d);
         label.setText(name);
+        sub.setText(category == null ? "" : category.toUpperCase(java.util.Locale.ITALIAN));
     }
 
     @Override
@@ -115,6 +133,7 @@ public class AppCardView extends LinearLayout {
                 .setInterpolator(new DecelerateInterpolator(2.4f))
                 .start();
         label.setTextColor(selected ? 0xFFFFF4E2 : 0xFFC9BFAE);
+        sub.setTextColor(selected ? 0xFFE8722A : 0xFF9C9284);
         if (sheenAnim != null) sheenAnim.cancel();
         if (selected) {
             sheenAnim = ValueAnimator.ofFloat(-0.3f, 1.2f);

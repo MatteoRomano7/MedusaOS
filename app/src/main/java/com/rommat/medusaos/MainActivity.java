@@ -55,10 +55,12 @@ public class MainActivity extends Activity {
         ComponentName cn;
         Intent launchIntent;
         android.graphics.drawable.Drawable icon;
+        String cat;
     }
 
     private LinearLayout grid;
     private CardRow scroll;
+    private StripView strip;
     private ImageView bg;
     private TextView clock;
     private TextView dateView;
@@ -178,8 +180,8 @@ public class MainActivity extends Activity {
 
         clock = new TextView(this);
         clock.setTextColor(0xFFF2E8D6);
-        clock.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36);
+        clock.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+        clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 42);
         clock.setGravity(Gravity.CENTER);
         clock.setShadowLayer(dp(5), 0, dp(1), 0xCC000000);
         clockCol.addView(clock);
@@ -238,6 +240,9 @@ public class MainActivity extends Activity {
         wxNow.setOrientation(LinearLayout.VERTICAL);
         wx.addView(wxNow, new LinearLayout.LayoutParams(dp(150), -2));
         wxCity = smallLabel("METEO");
+        wxCity.setSingleLine(true);
+        wxCity.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        wxCity.setMaxWidth(dp(230));
         wxNow.addView(wxCity);
         LinearLayout nowRow = new LinearLayout(this);
         nowRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -370,8 +375,23 @@ public class MainActivity extends Activity {
         scroll.setPadding(dp(26), dp(20), dp(26), dp(20));
         FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-1, dp(120));
         slp.gravity = Gravity.BOTTOM;
-        slp.bottomMargin = dp(40);
+        slp.bottomMargin = dp(52);
         root.addView(scroll, slp);
+
+        MeanderView meander = new MeanderView(this);
+        FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(dp(560), dp(7));
+        mlp.gravity = Gravity.BOTTOM | Gravity.START;
+        mlp.leftMargin = dp(34);
+        mlp.bottomMargin = dp(161);
+        root.addView(meander, mlp);
+
+        strip = new StripView(this);
+        FrameLayout.LayoutParams stlp = new FrameLayout.LayoutParams(-1, dp(30));
+        stlp.gravity = Gravity.BOTTOM;
+        stlp.leftMargin = dp(34);
+        stlp.rightMargin = dp(34);
+        stlp.bottomMargin = dp(14);
+        root.addView(strip, stlp);
 
         grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.HORIZONTAL);
@@ -732,6 +752,7 @@ public class MainActivity extends Activity {
                     } catch (Exception ex) {
                         e.icon = null;
                     }
+                    e.cat = categoryOf(pkg, ri.activityInfo.applicationInfo);
                     list.add(e);
                 }
             }
@@ -771,8 +792,8 @@ public class MainActivity extends Activity {
         AppCardView target = null;
         for (int idx = 0; idx < list.size(); idx++) {
             final AppEntry e = list.get(idx);
-            AppCardView card = new AppCardView(this, dp(46), 14f);
-            card.setApp(e.label, e.icon);
+            AppCardView card = new AppCardView(this, dp(48), 14f);
+            card.setApp(e.label, e.cat, e.icon);
             card.setContentDescription(e.label);
             card.setOnClickListener(v -> launch(e));
             card.setOnLongClickListener(v -> {
@@ -800,6 +821,7 @@ public class MainActivity extends Activity {
                 if (has) {
                     focusPkg = e.pkg;
                     scroll.centerOn(v);
+                    if (strip != null) strip.setPosition(pos, total);
                 }
             });
             LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(dp(212), dp(70));
@@ -836,6 +858,32 @@ public class MainActivity extends Activity {
         toFocus.post(() -> {
             if (!toFocus.isFocused()) toFocus.requestFocus();
         });
+    }
+
+    private String categoryOf(String pkg, android.content.pm.ApplicationInfo ai) {
+        String p = pkg.toLowerCase(Locale.ROOT);
+        String[] stream = {"netflix", "youtube", "disney", "primevideo", "amazon.avod", "dazn", "raiplay", "mediaset", "plex", "kodi",
+                "twitch", "hbo", "max.", "paramount", "tvnz", "skygo", "now.tv", "nowtv", "crunchyroll", "rommat", "medusa", "iptv"};
+        for (String k : stream) if (p.contains(k)) return "Streaming";
+        if (p.contains("spotify") || p.contains("music") || p.contains("radio") || p.contains("podcast")) return "Musica";
+        if (p.contains("browser") || p.contains("chrome") || p.contains("firefox") || p.contains("puffin")) return "Web";
+        if (p.contains("file") || p.contains("explorer")) return "File";
+        if (p.equals("com.android.vending") || p.contains("store") || p.contains("aptoide")) return "Negozio";
+        if (android.os.Build.VERSION.SDK_INT >= 26 && ai != null) {
+            switch (ai.category) {
+                case android.content.pm.ApplicationInfo.CATEGORY_GAME: return "Giochi";
+                case android.content.pm.ApplicationInfo.CATEGORY_AUDIO: return "Musica";
+                case android.content.pm.ApplicationInfo.CATEGORY_VIDEO: return "Streaming";
+                case android.content.pm.ApplicationInfo.CATEGORY_IMAGE: return "Foto";
+                case android.content.pm.ApplicationInfo.CATEGORY_SOCIAL: return "Social";
+                case android.content.pm.ApplicationInfo.CATEGORY_NEWS: return "Notizie";
+                case android.content.pm.ApplicationInfo.CATEGORY_MAPS: return "Mappe";
+                case android.content.pm.ApplicationInfo.CATEGORY_PRODUCTIVITY: return "Utilità";
+                default: break;
+            }
+        }
+        if (ai != null && (ai.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0) return "Sistema";
+        return "App";
     }
 
     private void focusFirst() {
