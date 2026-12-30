@@ -3,6 +3,7 @@ package com.rommat.medusaos;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
@@ -32,6 +33,8 @@ public class AppCardView extends LinearLayout {
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint sheen = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint key = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path keyPath = new Path();
     private final RectF rect = new RectF();
     private final Path clip = new Path();
     private final Matrix m = new Matrix();
@@ -62,6 +65,21 @@ public class AppCardView extends LinearLayout {
 
         icon = new ImageView(c);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        // targhetta uniforme: tutte le icone sembrano della stessa famiglia
+        GradientDrawable plate = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF26211C, 0xFF14110E});
+        plate.setCornerRadius(dp(12));
+        plate.setStroke(Math.max(1, dp(1)), 0x66F2E8D6);
+        icon.setBackground(plate);
+        icon.setPadding(dp(6), dp(6), dp(6), dp(6));
+        key.setStyle(Paint.Style.STROKE);
+        key.setStrokeJoin(Paint.Join.MITER);
+        key.setStrokeCap(Paint.Cap.SQUARE);
+        key.setStrokeWidth(Math.max(1.5f, dp(1.6f)));
+        key.setColor(0xDDF2E8D6);
+        float a = dp(2.4f);
+        keyPath.moveTo(0, a * 5.5f); keyPath.lineTo(0, 0); keyPath.lineTo(a * 5.5f, 0);
+        keyPath.moveTo(a * 2.2f, a * 4f); keyPath.lineTo(a * 2.2f, a * 2.2f); keyPath.lineTo(a * 4f, a * 2.2f);
         addView(icon, new LayoutParams(iconPx, iconPx));
 
         LinearLayout col = new LinearLayout(c);
@@ -199,6 +217,19 @@ public class AppCardView extends LinearLayout {
         canvas.drawRoundRect(rect, r, r, rim);
 
         super.dispatchDraw(canvas);
+
+        // angoli a greca sulla card a fuoco (disegnati con un solo path)
+        if (sel) {
+            int sv = canvas.save();
+            canvas.translate(dp(6), dp(6));
+            canvas.drawPath(keyPath, key);
+            canvas.restoreToCount(sv);
+            sv = canvas.save();
+            canvas.rotate(180, w / 2f, h / 2f);
+            canvas.translate(dp(6), dp(6));
+            canvas.drawPath(keyPath, key);
+            canvas.restoreToCount(sv);
+        }
 
         // riflesso che attraversa la card (solo durante l'animazione)
         if (sel && sheenPos > -0.25f && sheenPos < 1.15f && sheenShader != null) {

@@ -98,7 +98,7 @@ public class BarButtonView extends LinearLayout {
         }
         super.dispatchDraw(canvas);
         if (badge) {
-            fill.setColor(0xFFE8722A);
+            fill.setColor(0xFFF2E8D6);
             canvas.drawCircle(getWidth() - dp(5), dp(5), dp(5), fill);
         }
     }

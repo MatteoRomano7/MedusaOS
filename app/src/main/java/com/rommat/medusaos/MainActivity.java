@@ -327,20 +327,20 @@ public class MainActivity extends Activity {
         rcol.addView(resumeName);
         TextView play = new TextView(this);
         play.setText("\u25B6");
-        play.setTextColor(0xFFE8722A);
+        play.setTextColor(0xFFF2E8D6);
         play.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         resume.addView(play);
         clickable(resume, this::resumeLast);
 
         // --- riga: sistema + memoria ---
-        LinearLayout row = new LinearLayout(this);
+        LinearLayout row = glassCard(dp(0));
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setClipChildren(false);
         LinearLayout.LayoutParams rowlp = new LinearLayout.LayoutParams(dp(400), dp(88));
         rowlp.topMargin = dp(8);
         widgets.addView(row, rowlp);
 
-        LinearLayout sysCard = glassCard(dp(14));
+        LinearLayout sysCard = plainCard(dp(14));
         sysCard.setOrientation(LinearLayout.VERTICAL);
         sysCard.setGravity(Gravity.CENTER_VERTICAL);
         row.addView(sysCard, new LinearLayout.LayoutParams(0, -1, 1f));
@@ -349,12 +349,16 @@ public class MainActivity extends Activity {
         sysDisk = sysRow(sysCard, "Spazio");
         clickable(sysCard, () -> openIntent(new Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)));
 
-        LinearLayout ramCard = glassCard(dp(14));
+        LinearLayout ramCard = plainCard(dp(14));
         ramCard.setOrientation(LinearLayout.VERTICAL);
         ramCard.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams ramlp = new LinearLayout.LayoutParams(0, -1, 1f);
-        ramlp.leftMargin = dp(8);
-        row.addView(ramCard, ramlp);
+        View rsep = new View(this);
+        rsep.setBackgroundColor(0x33F2E8D6);
+        LinearLayout.LayoutParams rseplp = new LinearLayout.LayoutParams(dp(1), -1);
+        rseplp.topMargin = dp(16);
+        rseplp.bottomMargin = dp(16);
+        row.addView(rsep, rseplp);
+        row.addView(ramCard, new LinearLayout.LayoutParams(0, -1, 1f));
         ramCard.addView(smallLabel("MEMORIA"));
         sysRam = new TextView(this);
         sysRam.setTextColor(0xFFF2E8D6);
@@ -364,7 +368,7 @@ public class MainActivity extends Activity {
         ramCard.addView(sysRam);
         ramHint = new TextView(this);
         ramHint.setText("OK per liberare");
-        ramHint.setTextColor(0xFFE8722A);
+        ramHint.setTextColor(0xFFB3A896);
         ramHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
         ramCard.addView(ramHint);
         clickable(ramCard, this::freeMemory);
@@ -504,10 +508,18 @@ public class MainActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         l.setPadding(pad, pad - dp(2), pad, pad - dp(2));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xCC2A2622, 0xCC15120F, 0xE6100E0C});
+                new int[]{0x902A2622, 0x8015120F, 0xA0100E0C});
         g.setCornerRadius(dp(20));
-        g.setStroke(dp(1), 0x44FFFFFF);
+        g.setStroke(dp(1), 0x38FFFFFF);
         l.setBackground(g);
+        return l;
+    }
+
+    /** Pannello senza sfondo, per stare dentro un'altra card (rimane selezionabile). */
+    private LinearLayout plainCard(int pad) {
+        LinearLayout l = new LinearLayout(this);
+        l.setPadding(pad, pad - dp(2), pad, pad - dp(2));
+        l.setBackground(new android.graphics.drawable.ColorDrawable(0));
         return l;
     }
 
@@ -792,7 +804,7 @@ public class MainActivity extends Activity {
         AppCardView target = null;
         for (int idx = 0; idx < list.size(); idx++) {
             final AppEntry e = list.get(idx);
-            AppCardView card = new AppCardView(this, dp(48), 14f);
+            AppCardView card = new AppCardView(this, dp(52), 14f);
             card.setApp(e.label, e.cat, e.icon);
             card.setContentDescription(e.label);
             card.setOnClickListener(v -> launch(e));
